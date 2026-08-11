@@ -1,0 +1,48 @@
+<html>
+    <head>
+        <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    </head>
+    <body>
+        <div style="display: flex;  justify-content: center">
+        <div id="notes">
+            loading..
+        </div>
+        <div>
+            <input type="text" id="input" placeholder="Enter a note..."/>
+            <button id="add" onclick="postNote()">Add Note</button>
+        </div>
+        </div>
+        <script>
+            function postNote(){
+                const input = document.getElementById("input").value;
+                axios.post("http://localhost:3000/notes", {note: input})
+                
+                const newNote = document.createElement("div");
+                newNote.innerHTML = input;
+                newNote.setAttribute("style", "border: 1px solid black; padding: 10px; margin: 10px;");
+                document.getElementById("notes").appendChild(newNote);
+
+            }
+            async function addNote(){
+            //     // const input = document.getElementById("input").value;
+            //     const response = await fetch("http://localhost:3000/notes");
+            //     const data = await response.json();
+            //     console.log(data);
+            // }
+            // second way to do it in axios
+            const response = await axios.get("http://localhost:3000/notes");
+            const notes = response.data.notes;
+            // console.log(response.data.notes);
+            document.getElementById("notes").innerHTML = "";
+            for(let i = 0; i < notes.length; i++){
+                const newNote = document.createElement("div");
+                newNote.innerHTML = notes[i];
+                newNote.setAttribute("style", "border: 1px solid black; padding: 10px; margin: 10px;");
+                document.getElementById("notes").appendChild(newNote);
+            }
+            
+            }
+            addNote();
+        </script>
+    </body>
+</html>
