@@ -15,8 +15,12 @@
         <script>
             function postNote(){
                 const input = document.getElementById("input").value;
-                axios.post("http://localhost:3000/notes", {note: input})
-                
+                axios.post("http://localhost:3000/notes", {note: input},{
+                    headers:{
+                        token: localStorage.getItem("token")
+                    }
+                });
+                document.getElementById("notes").innerHTML = "";
                 const newNote = document.createElement("div");
                 newNote.innerHTML = input;
                 newNote.setAttribute("style", "border: 1px solid black; padding: 10px; margin: 10px;");
@@ -30,13 +34,17 @@
             //     console.log(data);
             // }
             // second way to do it in axios
-            const response = await axios.get("http://localhost:3000/notes");
+            const response = await axios.get("http://localhost:3000/notes",{
+                headers:{
+                    token: localStorage.getItem("token")
+                }
+            });
             const notes = response.data.notes;
             // console.log(response.data.notes);
             document.getElementById("notes").innerHTML = "";
             for(let i = 0; i < notes.length; i++){
                 const newNote = document.createElement("div");
-                newNote.innerHTML = notes[i];
+                newNote.innerHTML = notes[i].note;
                 newNote.setAttribute("style", "border: 1px solid black; padding: 10px; margin: 10px;");
                 document.getElementById("notes").appendChild(newNote);
             }
