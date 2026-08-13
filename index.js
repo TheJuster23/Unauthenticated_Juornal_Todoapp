@@ -1,5 +1,6 @@
 const express =  require("express");
 const jwt = require("jsonwebtoken");
+const {authMiddleware} = require("./middleware");
 const app = express();
 app.use(express.json());
 
@@ -36,21 +37,10 @@ app.post('/signin', function (req, res){
 })
 // notes.push("This is my first note");
 
-app.post("/notes", function (req, res){
+app.post("/notes", authMiddleware, function (req, res){
     //authenticated way'
-    const token = req.headers.token;
-    if(!token){
-        res.status(403).json({message: "ur not logged in"});
-    }
-    const decoded = jwt.verify(token, "thejus123");
-    const username = decoded.username;
-
-    if(!username){
-        res.status(403).json({message: "Invalid token"});
-        return
-    }
     
-
+    const username = req.username;
     const note ={
         username: username,
         note:req.body.note
@@ -60,18 +50,9 @@ app.post("/notes", function (req, res){
     res.json({message: "Note added successfully"});
 });
 
-app.get("/notes", function (req, res){
-    const token = req.headers.token;
-    if(!token){
-        res.status(403).json({message: "ur not logged in"});
-    }
-    const decoded = jwt.verify(token, "thejus123");
-    const username = decoded.username;
-
-    if(!username){
-        res.status(403).json({message: "Invalid token"});
-        return
-    }
+app.get("/notes", authMiddleware, function (req, res){
+    
+    const username = req.username;
     const userNotes = notes.filter(note => note.username === username);
     res.json({ notes: userNotes });
 });
